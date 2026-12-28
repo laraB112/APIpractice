@@ -31,7 +31,6 @@ export async function PATCH(
     const { id } = await params;
     const courseId = Number(id);
     const course = courses.find((course) => course.id === courseId);
-    const body = await req.json();
 
     if (!course) {
         return Response.json(
@@ -39,17 +38,34 @@ export async function PATCH(
             { status: 404 }
         );
     }
-    if (body.title !== undefined && (typeof body.title !== "string" || !body.title.trim())) {
+
+    let body;
+
+    try {
+        body = await req.json();
+    } catch {
         return Response.json(
-            { message: "Course must be a non-empty string" },
+            { message: "Invalid or empty request body" },
             { status: 400 }
         );
     }
+
+    if (
+        body.title !== undefined &&
+        (typeof body.title !== "string" || !body.title.trim())
+    ) {
+        return Response.json(
+            { message: "Title must be a non-empty string" },
+            { status: 400 }
+        );
+    }
+
     if (body.title !== undefined) {
         course.title = body.title.trim();
     }
+
     return Response.json(course);
-};
+}
 
 export async function DELETE(
     req: Request,

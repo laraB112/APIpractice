@@ -5,17 +5,26 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
-    const body = await req.json()
+    let body;
+
+    try {
+        body = await req.json();
+    } catch {
+        return Response.json(
+            { message: "Invalid or empty request body" },
+            { status: 400 }
+        );
+    }
+
     if (typeof body.title !== "string" || !body.title.trim()) {
         return Response.json(
-            { error: "title is Required" },
+            { message: "Title is required" },
             { status: 400 }
-
         );
     }
 
     const newCourse: Course = {
-        id: Math.max(0, ...courses.map((courses) => courses.id)) + 1,
+        id: Math.max(0, ...courses.map((course) => course.id)) + 1,
         title: body.title.trim(),
     };
     courses.push(newCourse);
