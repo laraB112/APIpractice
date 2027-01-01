@@ -15,6 +15,12 @@ export async function POST(req: Request) {
             { status: 400 }
         );
     }
+    if (typeof body !== "object" || body === null || Array.isArray(body)) {
+    return Response.json(
+        { message: "Request body must be a JSON object" },
+        { status: 400 }
+    );
+}
 
     if (typeof body.title !== "string" || !body.title.trim()) {
         return Response.json(
